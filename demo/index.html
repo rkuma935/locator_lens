@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocatorLens – Capability Demo</title>
+  <style>
+    /* ── Reset & Base ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --text:      #c9d1d9;
+      --muted:     #8b949e;
+      --accent:    #58a6ff;
+      --green:     #3fb950;
+      --yellow:    #d29922;
+      --red:       #f85149;
+      --purple:    #bc8cff;
+      --teal:      #39d353;
+      --radius:    10px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 24px 48px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(88,166,255,0.12);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #58a6ff, #bc8cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .toc a {
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+    main { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .section-title { font-size: 18px; font-weight: 700; color: #e6edf3; }
+    .section-desc { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .capability-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge-gap    { background: rgba(248,81,73,0.15);  color: var(--red);    border: 1px solid rgba(248,81,73,0.3);  }
+    .badge-win    { background: rgba(63,185,80,0.15);  color: var(--green);  border: 1px solid rgba(63,185,80,0.3);  }
+    .badge-both   { background: rgba(88,166,255,0.12); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+
+    /* ── Form elements ──────────────────────────────────────── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13px; color: var(--muted); }
+    input[type="text"], input[type="email"], input[type="password"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #0d1117; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+
+    /* ── Demo grid ──────────────────────────────────────────── */
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .demo-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .demo-card h4 { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+    /* ── Code blocks ────────────────────────────────────────── */
+    .code-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 12px;
+      color: #7ee787;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+    .code-block .c-key  { color: #79c0ff; }
+    .code-block .c-str  { color: #a5d6ff; }
+    .code-block .c-fn   { color: #d2a8ff; }
+
+    /* ── 1. Stable Locators ─────────────────────────────────── */
+    .stable-demo { display: flex; flex-direction: column; gap: 16px; }
+    .stable-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ── 2. Fragile Locators ────────────────────────────────── */
+    .fragile-nest {
+      border: 1px dashed var(--border);
+      padding: 12px;
+      border-radius: 6px;
+    }
+    .fragile-nest > div { padding: 10px; border: 1px dashed rgba(248,81,73,0.3); border-radius: 4px; }
+    .fragile-nest > div > div { padding: 8px; background: rgba(248,81,73,0.05); border-radius: 4px; }
+
+    /* ── 3. Shadow DOM ──────────────────────────────────────── */
+    .shadow-host-demo {
+      background: var(--bg);
+      border: 2px dashed rgba(188,140,255,0.4);
+      border-radius: 8px;
+      padding: 20px;
+      position: relative;
+    }
+    .shadow-label {
+      position: absolute;
+      top: -10px;
+      left: 12px;
+      background: var(--bg);
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── 4. Canvas ──────────────────────────────────────────── */
+    #demo-canvas {
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: crosshair;
+      background: var(--bg);
+      width: 100%;
+      max-width: 100%;
+    }
+    .canvas-log {
+      margin-top: 10px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--green);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      min-height: 36px;
+    }
+
+    /* ── 5. SVG ──────────────────────────────────────────────── */
+    .svg-wrapper {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .svg-wrapper svg { width: 100%; max-width: 100%; }
+    .bar-group rect { cursor: pointer; transition: opacity 0.2s; }
+    .bar-group rect:hover { opacity: 0.7; }
+    .svg-log {
+      margin-top: 10px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+    }
+
+    /* ── 6. Web Components ──────────────────────────────────── */
+    .wc-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    /* ── 7. Hover Menu ──────────────────────────────────────── */
+    .nav-demo {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0;
+      overflow: visible;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      height: 48px;
+      gap: 4px;
+    }
+    .nav-item {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .nav-trigger {
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 6px;
+      user-select: none;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-trigger:hover { background: rgba(255,255,255,0.06); color: var(--accent); }
+    .nav-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      background: #1c2333;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-width: 200px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      padding: 6px;
+    }
+    .nav-item:hover .nav-dropdown { display: block; }
+    .nav-dropdown a {
+      display: block;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 5px;
+      transition: background 0.15s;
+    }
+    .nav-dropdown a:hover { background: rgba(255,255,255,0.06); color: var(--accent); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* ── 8. iFrame ───────────────────────────────────────────── */
+    .iframe-wrapper {
+      border: 2px dashed rgba(88,166,255,0.35);
+      border-radius: 8px;
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .iframe-wrapper::before {
+      content: "IFRAME BOUNDARY";
+      position: absolute;
+      top: -1px;
+      right: 12px;
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 0 0 6px 6px;
+      z-index: 10;
+    }
+    .iframe-wrapper iframe {
+      width: 100%;
+      height: 340px;
+      border: none;
+      display: block;
+    }
+
+    /* ── 9. Drag & Drop ─────────────────────────────────────── */
+    .drag-container { display: flex; gap: 16px; }
+    .drag-zone {
+      flex: 1;
+      background: var(--bg);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 220px;
+      transition: border-color 0.2s;
+    }
+    .drag-zone.drag-over { border-color: var(--accent); background: rgba(88,166,255,0.05); }
+    .drag-zone h4 { font-size: 12px; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .drag-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      cursor: grab;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .drag-item:active { cursor: grabbing; opacity: 0.7; }
+    .drag-item:hover { border-color: var(--accent); }
+    .drag-handle { color: var(--muted); font-size: 16px; }
+
+    /* ── 10. Dynamic IDs ────────────────────────────────────── */
+    .dynamic-section { display: flex; flex-direction: column; gap: 12px; }
+    .dynamic-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dynamic-id { font-family: monospace; font-size: 11px; color: var(--red); }
+    .regenerate-btn {
+      font-size: 12px;
+      padding: 6px 12px;
+      background: rgba(248,81,73,0.1);
+      color: var(--red);
+      border: 1px solid rgba(248,81,73,0.3);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .regenerate-btn:hover { background: rgba(248,81,73,0.2); }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── How It Works ────────────────────────────────────────── */
+    .how-section {
+      background: linear-gradient(135deg, rgba(88,166,255,0.05) 0%, rgba(188,140,255,0.05) 100%);
+      border: 1px solid rgba(88,166,255,0.2);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+    .how-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #e6edf3;
+      margin-bottom: 6px;
+    }
+    .how-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .step {
+      display: flex;
+      gap: 20px;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 48px;
+      width: 2px;
+      height: calc(100% - 8px);
+      background: linear-gradient(to bottom, rgba(88,166,255,0.3), rgba(188,140,255,0.15));
+    }
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .step-body {
+      padding-bottom: 28px;
+      flex: 1;
+    }
+    .step-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e6edf3;
+      margin-bottom: 4px;
+      padding-top: 8px;
+    }
+    .step-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .step-tip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text);
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+    }
+    .capture-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .capture-mode {
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .capture-mode .mode-icon { font-size: 20px; margin-bottom: 6px; }
+    .capture-mode .mode-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .capture-mode .mode-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .score-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .score-pill {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .form-row, .demo-grid, .drag-container { grid-template-columns: 1fr; flex-direction: column; }
+      .capture-modes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-badge">LocatorLens · Capability Demo</div>
+  <h1>Every Edge Case. One Tool.</h1>
+  <p>
+    This page covers every scenario where Playwright Codegen fails.
+    Open LocatorLens in VS Code, start capture, and click any element below.
+  </p>
+  <nav class="toc">
+    <a href="#how-it-works" style="border-color:rgba(88,166,255,0.4);color:var(--accent)">How It Works</a>
+    <a href="#stable">Stable Locators</a>
+    <a href="#fragile">Fragile Selectors</a>
+    <a href="#shadow-dom">Shadow DOM</a>
+    <a href="#canvas">Canvas</a>
+    <a href="#svg">SVG</a>
+    <a href="#web-components">Web Components</a>
+    <a href="#hover-menus">Hover Menus</a>
+    <a href="#iframe">iFrame</a>
+    <a href="#drag-drop">Drag &amp; Drop</a>
+    <a href="#dynamic-ids">Dynamic IDs</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══════════════════════════════════════════
+     HOW LOCATORLENS WORKS
+════════════════════════════════════════════ -->
+<section class="how-section" id="how-it-works">
+  <div class="how-title">How LocatorLens Works</div>
+  <div class="how-subtitle">Five steps from zero to a captured locator in your test file.</div>
+
+  <div class="steps">
+
+    <!-- Step 1 -->
+    <div class="step">
+      <div class="step-number" style="background:rgba(88,166,255,0.15);color:var(--accent);border:2px solid rgba(88,166,255,0.3)">1</div>
+      <div class="step-body">
+        <div class="step-heading">Open the LocatorLens sidebar in VS Code</div>
+        <div class="step-desc">
+          Click the <strong style="color:var(--accent)">🎯 crosshair icon</strong> in the VS Code Activity Bar
+          (left edge). The LocatorLens panel opens in the sidebar showing an empty locator list.
+          If you don't see the icon, run the command <code>LocatorLens: Open Panel</code> from the Command Palette.
+        </div>
+        <div class="step-tip">⌨️ Cmd/Ctrl+Shift+P → "LocatorLens: Open Panel"</div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step">
+      <div class="step-number" style="background:rgba(63,185,80,0.15);color:var(--green);border:2px solid rgba(63,185,80,0.3)">2</div>
+      <div class="step-body">
+        <div class="step-heading">Click "Start Capture" — Chrome launches automatically</div>
+        <div class="step-desc">
+          LocatorLens finds Chrome, Edge, or Brave on your machine and launches it with
+          <code>--remote-debugging-port=9222</code>. A floating toolbar appears in the top-right corner
+          of the browser with a red pulsing dot — you're now in capture mode.
+          Navigate to any page (like this demo) without pressing anything else.
+        </div>
+        <div class="step-tip">🔴 Red dot = recording &nbsp;|&nbsp; 🟠 Orange = paused &nbsp;|&nbsp; No dot = stopped</div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+      <div class="step-number" style="background:rgba(188,140,255,0.15);color:var(--purple);border:2px solid rgba(188,140,255,0.3)">3</div>
+      <div class="step-body">
+        <div class="step-heading">Choose a capture mode and click any element</div>
+        <div class="step-desc">Three ways to capture — use whichever fits the situation:</div>
+        <div class="capture-modes">
+          <div class="capture-mode">
+            <div class="mode-icon">⌥</div>
+            <div class="mode-name">Alt+Click</div>
+            <div class="mode-desc">Hold Alt and click any element. Normal clicks still work as usual.</div>
+          </div>
+          <div class="capture-mode">
+            <div class="mode-icon">📌</div>
+            <div class="mode-name">Pick Mode</div>
+            <div class="mode-desc">Click "Pick" in the toolbar. Every click captures — no Alt key needed.</div>
+          </div>
+          <div class="capture-mode">
+            <div class="mode-icon">🎯</div>
+            <div class="mode-name">Drag Mode</div>
+            <div class="mode-desc">Click "Drag" in toolbar, then drag an element to its drop zone. Captures both source + target.</div>
+          </div>
+        </div>
+        <div class="step-desc" style="margin-top:10px">
+          When an element is captured, the browser overlay flashes <strong style="color:#66BB6A">green</strong>
+          and the count badge increments.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step">
+      <div class="step-number" style="background:rgba(210,153,34,0.15);color:var(--yellow);border:2px solid rgba(210,153,34,0.3)">4</div>
+      <div class="step-body">
+        <div class="step-heading">Review the locator card in VS Code</div>
+        <div class="step-desc">
+          Each captured element appears as a card in the LocatorLens sidebar with three format tabs:
+        </div>
+        <div class="score-pills">
+          <span class="score-pill" style="background:rgba(88,166,255,0.12);color:var(--accent);border:1px solid rgba(88,166,255,0.3)">Playwright</span>
+          <span class="score-pill" style="background:rgba(63,185,80,0.12);color:var(--green);border:1px solid rgba(63,185,80,0.3)">CSS</span>
+          <span class="score-pill" style="background:rgba(210,153,34,0.12);color:var(--yellow);border:1px solid rgba(210,153,34,0.3)">XPath</span>
+        </div>
+        <div class="step-desc" style="margin-top:10px">
+          A <strong>stability score (0–100)</strong> tells you how likely the locator is to break
+          when the app changes. The color shows severity:
+        </div>
+        <div class="score-pills">
+          <span class="score-pill" style="background:rgba(63,185,80,0.15);color:var(--green);border:1px solid rgba(63,185,80,0.3)">70–100 Stable</span>
+          <span class="score-pill" style="background:rgba(210,153,34,0.15);color:var(--yellow);border:1px solid rgba(210,153,34,0.3)">40–69 Fragile</span>
+          <span class="score-pill" style="background:rgba(248,81,73,0.15);color:var(--red);border:1px solid rgba(248,81,73,0.3)">0–39 Critical</span>
+        </div>
+        <div class="step-desc" style="margin-top:10px">
+          Special badges appear for: <code>Shadow DOM</code>, <code>iFrame</code>, <code>Canvas</code>,
+          <code>Web Component</code>, <code>Drag Source</code>, <code>Drop Target</code>.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step">
+      <div class="step-number" style="background:rgba(57,211,83,0.15);color:var(--teal);border:2px solid rgba(57,211,83,0.3)">5</div>
+      <div class="step-body">
+        <div class="step-heading">Use the locator in your test file</div>
+        <div class="step-desc">
+          Two ways to use a captured locator:
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+          <div class="step-tip">📋 <strong>Copy</strong> — click the copy icon on the card → locator string is on your clipboard</div>
+          <div class="step-tip">✏️ <strong>Insert at cursor</strong> — place your cursor in the test file, then click "Insert" on the card → locator is typed at that exact position</div>
+          <div class="step-tip">🗂️ <strong>Generate POM</strong> — capture multiple elements, click "Generate POM" → a full typed Playwright Page Object class is written to <code>pages/ClassName.ts</code></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     1. STABLE LOCATORS
+════════════════════════════════════════════ -->
+<section class="section" id="stable">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(63,185,80,0.12)">✅</div>
+    <div>
+      <div class="section-title">Stable Locators — Best Practices</div>
+      <div class="section-desc">
+        Elements with <code>data-testid</code>, ARIA roles, labels, and placeholders.
+        LocatorLens will score these 70–100 (green).
+      </div>
+      <span class="capability-badge badge-both">Both Codegen &amp; LocatorLens</span>
+    </div>
+  </div>
+
+  <div class="stable-demo">
+    <!-- Login form -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="email-input">Email address</label>
+        <input
+          type="email"
+          id="email-input"
+          data-testid="email-input"
+          placeholder="you@example.com"
+          aria-label="Email address"
+        />
+      </div>
+      <div class="form-group">
+        <label for="password-input">Password</label>
+        <input
+          type="password"
+          id="password-input"
+          data-testid="password-input"
+          placeholder="Enter your password"
+          aria-label="Password"
+        />
+      </div>
+    </div>
+
+    <div class="stable-row">
+      <button class="btn btn-primary" data-testid="sign-in-btn" aria-label="Sign in">
+        Sign in
+      </button>
+      <button class="btn btn-secondary" data-testid="forgot-password-btn" aria-label="Forgot password">
+        Forgot password?
+      </button>
+      <button class="btn btn-danger" data-testid="delete-account-btn" role="button" aria-label="Delete account">
+        Delete account
+      </button>
+    </div>
+
+    <div class="code-block">
+      <span class="c-fn">getByTestId</span>(<span class="c-str">'sign-in-btn'</span>)  &nbsp;<span style="color:var(--muted)">// score: 95 — stable ✅</span><br/>
+      <span class="c-fn">getByLabel</span>(<span class="c-str">'Email address'</span>)  &nbsp;<span style="color:var(--muted)">// score: 88 — stable ✅</span><br/>
+      <span class="c-fn">getByRole</span>(<span class="c-str">'button'</span>, { <span class="c-key">name</span>: <span class="c-str">'Sign in'</span> })  &nbsp;<span style="color:var(--muted)">// score: 82 — stable ✅</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     2. FRAGILE LOCATORS
+════════════════════════════════════════════ -->
+<section class="section" id="fragile">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(248,81,73,0.12)">⚠️</div>
+    <div>
+      <div class="section-title">Fragile Selectors — What Codegen Generates</div>
+      <div class="section-desc">
+        Deeply nested elements with no stable attributes. Codegen emits <code>:nth-child</code> selectors.
+        LocatorLens scores these low and warns you.
+      </div>
+      <span class="capability-badge badge-win">LocatorLens Warns You</span>
+    </div>
+  </div>
+
+  <div class="fragile-nest">
+    <div>
+      <div>
+        <div>
+          <div>
+            <span>User Profile</span>
+            <button style="margin-left:12px;padding:6px 14px;background:rgba(210,153,34,0.15);color:#d29922;border:1px solid rgba(210,153,34,0.3);border-radius:5px;cursor:pointer;">
+              Edit Profile
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-block" style="margin-top:14px">
+    <span style="color:var(--red)">// Codegen output — will break on layout change:</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'div &gt; div &gt; div &gt; div &gt; button:nth-child(2)'</span>)  &nbsp;<span style="color:var(--muted)">// score: 12 — critical ❌</span><br/><br/>
+    <span style="color:var(--green)">// LocatorLens suggestion:</span><br/>
+    page.<span class="c-fn">getByRole</span>(<span class="c-str">'button'</span>, { <span class="c-key">name</span>: <span class="c-str">'Edit Profile'</span> })  &nbsp;<span style="color:var(--muted)">// score: 82 — stable ✅</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     3. SHADOW DOM
+════════════════════════════════════════════ -->
+<section class="section" id="shadow-dom">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(188,140,255,0.12)">🌑</div>
+    <div>
+      <div class="section-title">Shadow DOM Elements</div>
+      <div class="section-desc">
+        Elements encapsulated inside a shadow root. Playwright Codegen's recorder script
+        cannot be injected inside closed shadow trees. LocatorLens uses
+        <code>composedPath()</code> via CDP to pierce shadow roots.
+      </div>
+      <span class="capability-badge badge-gap">Codegen Fails Here</span>
+      <span class="capability-badge badge-win" style="margin-left:6px">LocatorLens Handles It</span>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <!-- Open Shadow DOM host -->
+    <div class="shadow-host-demo" id="open-shadow-host">
+      <span class="shadow-label">open shadow root</span>
+      <!-- Shadow DOM content injected via JS below -->
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">
+        Elements below live inside a shadow root. Click them with LocatorLens active.
+      </p>
+    </div>
+
+    <!-- Nested Shadow DOM -->
+    <div class="shadow-host-demo" id="nested-shadow-host" style="border-color:rgba(57,211,83,0.4)">
+      <span class="shadow-label" style="color:#39d353">nested shadow root</span>
+    </div>
+
+    <div class="code-block">
+      <span style="color:var(--red)">// Playwright Codegen — recorder breaks inside shadow DOM</span><br/>
+      <span style="color:var(--muted)">// Cannot inject highlight overlay into shadow root</span><br/><br/>
+      <span style="color:var(--green)">// LocatorLens via CDP composedPath():</span><br/>
+      page.<span class="c-fn">locator</span>(<span class="c-str">'my-widget >> css=button[data-testid="shadow-submit"]'</span>)<br/>
+      <span style="color:var(--muted)">// isShadowDom: true — pierce selector generated</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     4. CANVAS
+════════════════════════════════════════════ -->
+<section class="section" id="canvas">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(57,211,83,0.12)">🎨</div>
+    <div>
+      <div class="section-title">Canvas Elements</div>
+      <div class="section-desc">
+        Playwright Codegen fails for Flutter/canvas apps. LocatorLens captures
+        click coordinates relative to the canvas bounding box.
+      </div>
+      <span class="capability-badge badge-gap">Codegen Fails Here</span>
+    </div>
+  </div>
+
+  <canvas id="demo-canvas" width="820" height="200" aria-label="Interactive chart canvas" data-testid="bar-chart-canvas"></canvas>
+  <div class="canvas-log" id="canvas-log">Click a bar to capture canvas coordinates...</div>
+
+  <div class="code-block" style="margin-top:12px">
+    <span style="color:var(--green)">// LocatorLens canvas capture:</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'canvas[data-testid="bar-chart-canvas"]'</span>).<span class="c-fn">click</span>({ <span class="c-key">position</span>: { <span class="c-key">x</span>: <span id="canvas-x-display">?</span>, <span class="c-key">y</span>: <span id="canvas-y-display">?</span> } })<br/>
+    <span style="color:var(--muted)">// isCanvas: true — positional locator with warning badge</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     5. SVG INTERACTIVE ELEMENTS
+════════════════════════════════════════════ -->
+<section class="section" id="svg">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(88,166,255,0.12)">📊</div>
+    <div>
+      <div class="section-title">SVG Interactive Elements</div>
+      <div class="section-desc">
+        Codegen has no dedicated SVG selector strategy. LocatorLens generates
+        XPath locators using SVG-specific attributes like <code>data-bar</code>, <code>id</code>, and <code>aria-label</code>.
+      </div>
+      <span class="capability-badge badge-gap">Codegen Generates Generic Locators</span>
+    </div>
+  </div>
+
+  <div class="svg-wrapper">
+    <svg viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg" aria-label="Monthly revenue chart" role="img">
+      <text x="300" y="22" text-anchor="middle" fill="#8b949e" font-size="12" font-family="system-ui">Monthly Revenue — click any bar</text>
+
+      <g class="bar-group" data-chart="revenue" aria-label="January bar">
+        <rect id="bar-jan" data-bar="january" data-value="42000" x="30" y="60" width="60" height="80" rx="4"
+          fill="#58a6ff" aria-label="January: $42,000" role="button" tabindex="0"/>
+        <text x="60" y="155" text-anchor="middle" fill="#8b949e" font-size="11" font-family="system-ui">Jan</text>
+        <text x="60" y="55" text-anchor="middle" fill="#58a6ff" font-size="11" font-family="system-ui">$42k</text>
+      </g>
+
+      <g class="bar-group" data-chart="revenue" aria-label="February bar">
+        <rect id="bar-feb" data-bar="february" data-value="58000" x="120" y="44" width="60" height="96" rx="4"
+          fill="#3fb950" aria-label="February: $58,000" role="button" tabindex="0"/>
+        <text x="150" y="155" text-anchor="middle" fill="#8b949e" font-size="11" font-family="system-ui">Feb</text>
+        <text x="150" y="39" text-anchor="middle" fill="#3fb950" font-size="11" font-family="system-ui">$58k</text>
+      </g>
+
+      <g class="bar-group" data-chart="revenue" aria-label="March bar">
+        <rect id="bar-mar" data-bar="march" data-value="35000" x="210" y="73" width="60" height="67" rx="4"
+          fill="#d29922" aria-label="March: $35,000" role="button" tabindex="0"/>
+        <text x="240" y="155" text-anchor="middle" fill="#8b949e" font-size="11" font-family="system-ui">Mar</text>
+        <text x="240" y="68" text-anchor="middle" fill="#d29922" font-size="11" font-family="system-ui">$35k</text>
+      </g>
+
+      <g class="bar-group" data-chart="revenue" aria-label="April bar">
+        <rect id="bar-apr" data-bar="april" data-value="74000" x="300" y="29" width="60" height="111" rx="4"
+          fill="#bc8cff" aria-label="April: $74,000" role="button" tabindex="0"/>
+        <text x="330" y="155" text-anchor="middle" fill="#8b949e" font-size="11" font-family="system-ui">Apr</text>
+        <text x="330" y="24" text-anchor="middle" fill="#bc8cff" font-size="11" font-family="system-ui">$74k</text>
+      </g>
+
+      <g class="bar-group" data-chart="revenue" aria-label="May bar">
+        <rect id="bar-may" data-bar="may" data-value="61000" x="390" y="51" width="60" height="89" rx="4"
+          fill="#f78166" aria-label="May: $61,000" role="button" tabindex="0"/>
+        <text x="420" y="155" text-anchor="middle" fill="#8b949e" font-size="11" font-family="system-ui">May</text>
+        <text x="420" y="46" text-anchor="middle" fill="#f78166" font-size="11" font-family="system-ui">$61k</text>
+      </g>
+
+      <g class="bar-group" data-chart="revenue" aria-label="June bar">
+        <rect id="bar-jun" data-bar="june" data-value="89000" x="480" y="10" width="60" height="130" rx="4"
+          fill="#39d353" aria-label="June: $89,000" role="button" tabindex="0"/>
+        <text x="510" y="155" text-anchor="middle" fill="#8b949e" font-size="11" font-family="system-ui">Jun</text>
+        <text x="510" y="5" text-anchor="middle" fill="#39d353" font-size="11" font-family="system-ui">$89k</text>
+      </g>
+    </svg>
+  </div>
+  <div class="svg-log" id="svg-log">Click a bar to see the SVG locator...</div>
+
+  <div class="code-block" style="margin-top:12px">
+    <span style="color:var(--green)">// LocatorLens SVG locator (XPath):</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'//*[@data-bar="april"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 90 — data attribute anchor</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'rect[aria-label="April: $74,000"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 85 — aria-label</span><br/><br/>
+    <span style="color:var(--red)">// Codegen emits:</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'svg &gt; g:nth-child(4) &gt; rect'</span>)  &nbsp;<span style="color:var(--muted)">// score: 12 — critical ❌</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     6. WEB COMPONENTS / CUSTOM ELEMENTS
+════════════════════════════════════════════ -->
+<section class="section" id="web-components">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(247,129,102,0.12)">🧩</div>
+    <div>
+      <div class="section-title">Web Components &amp; Custom Elements</div>
+      <div class="section-desc">
+        Elements with hyphenated tag names (<code>&lt;my-button&gt;</code>, <code>&lt;app-card&gt;</code>).
+        Codegen ignores the host element's own attributes and dives into shadow internals.
+        LocatorLens prefers host-level attributes.
+      </div>
+      <span class="capability-badge badge-gap">Codegen Ignores Host Attributes</span>
+    </div>
+  </div>
+
+  <div class="wc-row" id="wc-container">
+    <!-- Web components injected via JS -->
+  </div>
+
+  <div class="code-block" style="margin-top:16px">
+    <span style="color:var(--green)">// LocatorLens — host element attributes (stable):</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'app-button[variant="primary"][data-testid="submit-wc"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 88</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'icon-badge[type="success"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 76</span><br/><br/>
+    <span style="color:var(--red)">// Codegen tries to pierce shadow internals (fragile):</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'app-button &gt;&gt; button.internal-btn'</span>)  &nbsp;<span style="color:var(--muted)">// score: 34 — fragile</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     7. HOVER MENUS
+════════════════════════════════════════════ -->
+<section class="section" id="hover-menus">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(57,211,83,0.12)">🖱️</div>
+    <div>
+      <div class="section-title">Hover-Triggered Menus</div>
+      <div class="section-desc">
+        Playwright Codegen cannot record hover interactions — hover menus are completely missed.
+        LocatorLens uses CDP <code>mousemove</code> events to reveal hidden elements first,
+        then captures them.
+      </div>
+      <span class="capability-badge badge-gap">Codegen Cannot Record Hover</span>
+    </div>
+  </div>
+
+  <div class="nav-demo">
+    <nav class="nav-bar" aria-label="Application navigation">
+      <div class="nav-item">
+        <div class="nav-trigger" data-testid="nav-products" aria-haspopup="true" aria-expanded="false">
+          Products
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-dropdown" data-testid="products-dropdown" role="menu">
+          <a href="#" data-testid="nav-extension" role="menuitem">VS Code Extension</a>
+          <a href="#" data-testid="nav-cli" role="menuitem">CLI Tool</a>
+          <a href="#" data-testid="nav-api" role="menuitem">REST API</a>
+          <div class="dropdown-divider"></div>
+          <a href="#" data-testid="nav-pricing" role="menuitem">Pricing</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-trigger" data-testid="nav-resources" aria-haspopup="true">
+          Resources
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-dropdown" data-testid="resources-dropdown" role="menu">
+          <a href="#" data-testid="nav-docs" role="menuitem">Documentation</a>
+          <a href="#" data-testid="nav-blog" role="menuitem">Blog</a>
+          <a href="#" data-testid="nav-changelog" role="menuitem">Changelog</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-trigger" data-testid="nav-settings" aria-haspopup="true">
+          Settings
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-dropdown" data-testid="settings-dropdown" role="menu">
+          <a href="#" data-testid="nav-profile" role="menuitem">Profile</a>
+          <a href="#" data-testid="nav-workspace" role="menuitem">Workspace</a>
+          <div class="dropdown-divider"></div>
+          <a href="#" data-testid="nav-logout" role="menuitem" style="color:var(--red)">Sign out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="code-block" style="margin-top:14px">
+    <span style="color:var(--red)">// Codegen — hover menu never recorded, items invisible</span><br/>
+    <span style="color:var(--muted)">// Feature request #37075 open since 2024 — still not implemented</span><br/><br/>
+    <span style="color:var(--green)">// LocatorLens hover capture flow:</span><br/>
+    <span class="c-fn">hover</span>(<span class="c-str">'[data-testid="nav-products"]'</span>)  <span style="color:var(--muted)">// reveals dropdown</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'nav-extension'</span>)  &nbsp;<span style="color:var(--muted)">// now visible — score: 95 ✅</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     8. IFRAME
+════════════════════════════════════════════ -->
+<section class="section" id="iframe">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(88,166,255,0.12)">🖼️</div>
+    <div>
+      <div class="section-title">iFrame Elements (Cross-Document)</div>
+      <div class="section-desc">
+        Playwright Codegen stops recording inside iframes. LocatorLens targets the correct
+        frame via CDP before injecting the capture script, generating frame-aware
+        <code>frameLocator()</code> selectors.
+      </div>
+      <span class="capability-badge badge-gap">Codegen Stops Recording</span>
+    </div>
+  </div>
+
+  <div class="iframe-wrapper">
+    <iframe
+      src="iframe-content.html"
+      title="Payment form inside iframe"
+      data-testid="payment-iframe"
+      aria-label="Payment details iframe"
+    ></iframe>
+  </div>
+
+  <div class="code-block" style="margin-top:14px">
+    <span style="color:var(--red)">// Codegen — recording stops at iframe boundary</span><br/>
+    <span style="color:var(--muted)">// Issue #20642: "codegen is not recording the steps with iframe web app"</span><br/><br/>
+    <span style="color:var(--green)">// LocatorLens frame-aware locators:</span><br/>
+    page.<span class="c-fn">frameLocator</span>(<span class="c-str">'[data-testid="payment-iframe"]'</span>)<br/>
+    &nbsp;&nbsp;.<span class="c-fn">getByTestId</span>(<span class="c-str">'card-number-input'</span>)  &nbsp;<span style="color:var(--muted)">// score: 95 — isInsideIframe: true ✅</span><br/>
+    &nbsp;&nbsp;.<span class="c-fn">getByLabel</span>(<span class="c-str">'Cardholder name'</span>)  &nbsp;<span style="color:var(--muted)">// score: 88 — frame-aware ✅</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     9. DRAG AND DROP
+════════════════════════════════════════════ -->
+<section class="section" id="drag-drop">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(210,153,34,0.12)">↕️</div>
+    <div>
+      <div class="section-title">Drag &amp; Drop Interactions</div>
+      <div class="section-desc">
+        Playwright Codegen records zero drag events — only clicks are captured.
+        LocatorLens captures the full <code>pointerdown → pointermove → pointerup</code>
+        sequence for both source and target elements.
+      </div>
+      <span class="capability-badge badge-gap">Codegen Records Nothing</span>
+    </div>
+  </div>
+
+  <div class="drag-container">
+    <div class="drag-zone" id="drag-source" data-testid="task-backlog">
+      <h4>Backlog</h4>
+      <div class="drag-item" draggable="true" data-testid="task-auth" data-task-id="auth">
+        <span class="drag-handle">⠿</span> Auth flow tests
+      </div>
+      <div class="drag-item" draggable="true" data-testid="task-payment" data-task-id="payment">
+        <span class="drag-handle">⠿</span> Payment locators
+      </div>
+      <div class="drag-item" draggable="true" data-testid="task-search" data-task-id="search">
+        <span class="drag-handle">⠿</span> Search component
+      </div>
+    </div>
+
+    <div class="drag-zone" id="drag-target" data-testid="task-in-progress">
+      <h4>In Progress</h4>
+      <div class="drag-item" draggable="true" data-testid="task-dashboard" data-task-id="dashboard">
+        <span class="drag-handle">⠿</span> Dashboard POM
+      </div>
+    </div>
+
+    <div class="drag-zone" id="drag-done" data-testid="task-done">
+      <h4>Done</h4>
+    </div>
+  </div>
+
+  <div class="code-block" style="margin-top:14px">
+    <span style="color:var(--red)">// Codegen — drag events not captured at all</span><br/>
+    <span style="color:var(--muted)">// Issue #19892: "Add drag'n drop support to codegen" — open since 2023</span><br/><br/>
+    <span style="color:var(--green)">// LocatorLens pointer event capture:</span><br/>
+    <span class="c-key">const</span> source = page.<span class="c-fn">getByTestId</span>(<span class="c-str">'task-payment'</span>)<br/>
+    <span class="c-key">const</span> target = page.<span class="c-fn">getByTestId</span>(<span class="c-str">'task-done'</span>)<br/>
+    <span class="c-key">await</span> source.<span class="c-fn">dragTo</span>(target)  &nbsp;<span style="color:var(--muted)">// both locators captured via pointer events</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     10. DYNAMIC IDs
+════════════════════════════════════════════ -->
+<section class="section" id="dynamic-ids">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(248,81,73,0.12)">🎲</div>
+    <div>
+      <div class="section-title">Dynamic / Auto-Generated IDs</div>
+      <div class="section-desc">
+        Frameworks like React, Angular, and Ember generate IDs at runtime — <code>ember-4821</code>,
+        <code>field-123456</code>, <code>input-a9f3e1b2</code>. These change on every page load.
+        Codegen records them blindly. LocatorLens skips them entirely and uses
+        stable semantic attributes (<code>aria-label</code>, <code>placeholder</code>, <code>role</code>) instead.
+      </div>
+      <span class="capability-badge badge-win">LocatorLens Skips Dynamic IDs</span>
+    </div>
+  </div>
+
+  <!-- What LocatorLens does (honest explanation) -->
+  <div style="background:rgba(63,185,80,0.06);border:1px solid rgba(63,185,80,0.2);border-radius:8px;padding:16px;margin-bottom:16px;font-size:13px;color:var(--text)">
+    <strong style="color:var(--green)">What LocatorLens actually does:</strong><br/>
+    <span style="color:var(--muted)">The CSS builder checks attributes in this order — it stops at the first unique match and never reaches the auto-generated ID:</span>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <span style="background:rgba(63,185,80,0.15);color:var(--green);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600">1. data-testid</span>
+      <span style="color:var(--muted)">→</span>
+      <span style="background:rgba(88,166,255,0.12);color:var(--accent);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600">2. aria-label</span>
+      <span style="color:var(--muted)">→</span>
+      <span style="background:rgba(88,166,255,0.12);color:var(--accent);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600">3. placeholder</span>
+      <span style="color:var(--muted)">→</span>
+      <span style="background:rgba(88,166,255,0.12);color:var(--accent);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600">4. role / name / type</span>
+      <span style="color:var(--muted)">→</span>
+      <span style="background:rgba(248,81,73,0.1);color:var(--red);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600">5. ID (only if stable-looking)</span>
+      <span style="color:var(--muted)">→</span>
+      <span style="background:rgba(210,153,34,0.1);color:var(--yellow);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600">6. class names</span>
+    </div>
+    <div style="margin-top:10px;color:var(--muted)">
+      Patterns like <code>ember-NNNN</code>, <code>field-NNNN</code>, <code>input-[hex]</code>, and pure numeric IDs
+      are blocked from reaching step 5 by a regex filter. If the element has no good attributes at all,
+      LocatorLens still falls back to class names or a relative ancestor path — never a bare dynamic ID.
+    </div>
+  </div>
+
+  <div class="dynamic-section" id="dynamic-container">
+    <!-- Items injected via JS with generated IDs -->
+  </div>
+
+  <button class="btn btn-secondary" style="margin-top:12px" onclick="generateDynamicIds()">
+    ↻ Re-render (IDs change — watch LocatorLens ignore them)
+  </button>
+
+  <div class="code-block" style="margin-top:14px">
+    <span style="color:var(--muted)">// Elements below have auto-generated IDs — click them with LocatorLens active</span><br/><br/>
+
+    <span style="color:var(--red)">// Codegen — blindly records whatever ID it finds:</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'#ember-<span id="bad-id-preview">4821</span>'</span>)  &nbsp;<span style="color:var(--muted)">// breaks on next render ❌</span><br/>
+    page.<span class="c-fn">locator</span>(<span class="c-str">'#input-<span id="bad-uuid-preview">a9f3...</span>'</span>)  &nbsp;<span style="color:var(--muted)">// breaks on next render ❌</span><br/><br/>
+
+    <span style="color:var(--green)">// LocatorLens — ID skipped, stable attribute used instead:</span><br/>
+    page.<span class="c-fn">getByPlaceholder</span>(<span class="c-str">'Search repositories'</span>)  &nbsp;<span style="color:var(--muted)">// score: 90 — stable ✅</span><br/>
+    page.<span class="c-fn">getByRole</span>(<span class="c-str">'combobox'</span>, { <span class="c-key">name</span>: <span class="c-str">'Filter by language'</span> })  &nbsp;<span style="color:var(--muted)">// score: 82 — stable ✅</span><br/><br/>
+
+    <span style="color:var(--muted)">// CSS selector (LocatorLens picks aria-label before reaching the ID):</span><br/>
+    <span style="color:var(--green)">input[aria-label=<span class="c-str">"Search repositories"</span>]  &nbsp;<span style="color:var(--muted)">// score: 80 ✅ (same result after re-render)</span></span><br/>
+    <span style="color:var(--red)">vs.  #ember-4821  &nbsp;<span style="color:var(--muted)">// score: 15 — this is what Codegen gives you ❌</span></span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <strong style="color:var(--accent)">LocatorLens</strong> — Every edge case. One tool.<br/>
+  <span style="color:var(--muted);font-size:12px;margin-top:4px;display:block">
+    Open this page in the browser launched by LocatorLens (Start Capture in VS Code) to test element capture.
+  </span>
+</footer>
+
+<script>
+/* ────────────────────────────────────────────
+   1. SHADOW DOM — open shadow root
+──────────────────────────────────────────── */
+(function buildShadowDom() {
+  const host = document.getElementById('open-shadow-host');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = `
+    <style>
+      :host { display: block; }
+      .shadow-content { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .shadow-btn {
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: opacity 0.2s;
+      }
+      .shadow-btn-primary { background: #58a6ff; color: #0d1117; }
+      .shadow-btn-primary:hover { opacity: 0.85; }
+      .shadow-input {
+        padding: 10px 12px;
+        background: #0d1117;
+        border: 1px solid #30363d;
+        border-radius: 6px;
+        color: #c9d1d9;
+        font-size: 14px;
+        outline: none;
+      }
+      .shadow-input:focus { border-color: #58a6ff; }
+      .shadow-badge {
+        font-size: 11px; padding: 4px 10px; border-radius: 12px;
+        background: rgba(188,140,255,0.15); color: #bc8cff;
+        border: 1px solid rgba(188,140,255,0.3); font-weight: 600;
+      }
+    </style>
+    <div class="shadow-content">
+      <input
+        class="shadow-input"
+        type="text"
+        placeholder="Inside shadow DOM"
+        data-testid="shadow-search-input"
+        aria-label="Shadow DOM search input"
+      />
+      <button
+        class="shadow-btn shadow-btn-primary"
+        data-testid="shadow-submit"
+        aria-label="Shadow DOM submit button"
+      >Submit</button>
+      <span class="shadow-badge">Shadow DOM ✓</span>
+    </div>
+  `;
+
+  // Nested shadow DOM
+  const nestedHost = document.getElementById('nested-shadow-host');
+  const nestedShadow = nestedHost.attachShadow({ mode: 'open' });
+  nestedShadow.innerHTML = `
+    <style>
+      :host { display: block; }
+      .inner-host {
+        display: inline-block;
+        margin: 8px 0;
+      }
+      .label { font-size: 12px; color: #8b949e; margin-bottom: 8px; }
+    </style>
+    <div class="label">Level 1 shadow → click the button inside level 2:</div>
+    <div class="inner-host" id="level2-host"></div>
+  `;
+
+  // Level 2 shadow host inside level 1
+  const level2Host = nestedShadow.getElementById('level2-host');
+  const level2Shadow = level2Host.attachShadow({ mode: 'open' });
+  level2Shadow.innerHTML = `
+    <style>
+      button {
+        padding: 10px 18px;
+        background: rgba(57,211,83,0.15);
+        color: #39d353;
+        border: 1px solid rgba(57,211,83,0.3);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      button:hover { background: rgba(57,211,83,0.25); }
+    </style>
+    <button data-testid="deep-shadow-btn" aria-label="Nested shadow DOM button">
+      Level 2 Shadow Button
+    </button>
+  `;
+})();
+
+/* ────────────────────────────────────────────
+   2. CANVAS — interactive bar chart
+──────────────────────────────────────────── */
+(function initCanvas() {
+  const canvas = document.getElementById('demo-canvas');
+  const ctx = canvas.getContext('2d');
+  const log = document.getElementById('canvas-log');
+
+  // Set actual pixel dimensions for crisp rendering
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth || 820;
+  const H = 200;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const bars = [
+    { label: 'Login',    value: 65, color: '#58a6ff', x: 0 },
+    { label: 'Search',   value: 80, color: '#3fb950', x: 0 },
+    { label: 'Checkout', value: 45, color: '#d29922', x: 0 },
+    { label: 'Profile',  value: 90, color: '#bc8cff', x: 0 },
+    { label: 'Settings', value: 55, color: '#f78166', x: 0 },
+    { label: 'Reports',  value: 72, color: '#39d353', x: 0 },
+  ];
+
+  const padding = 40;
+  const barW = 60;
+  const gap = (W - padding * 2 - barW * bars.length) / (bars.length - 1);
+
+  function draw(activeIdx = -1) {
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid lines
+    ctx.strokeStyle = '#30363d';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padding + ((H - padding * 2) / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padding, y); ctx.lineTo(W - padding, y); ctx.stroke();
+    }
+
+    bars.forEach((b, i) => {
+      const x = padding + i * (barW + gap);
+      b.x = x;
+      const maxH = H - padding * 2;
+      const bh = (b.value / 100) * maxH;
+      const by = H - padding - bh;
+
+      // Bar
+      ctx.fillStyle = activeIdx === i ? '#fff' : b.color;
+      ctx.globalAlpha = activeIdx === i ? 0.9 : 0.75;
+      roundRect(ctx, x, by, barW, bh, 4);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Label
+      ctx.fillStyle = '#8b949e';
+      ctx.font = '11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.label, x + barW / 2, H - 10);
+
+      // Value
+      ctx.fillStyle = b.color;
+      ctx.font = 'bold 12px system-ui';
+      ctx.fillText(b.value + '%', x + barW / 2, by - 6);
+    });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  canvas.addEventListener('click', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    let hit = null;
+    bars.forEach((b, i) => {
+      const maxH = H - 40 * 2;
+      const bh = (b.value / 100) * maxH;
+      const by = H - 40 - bh;
+      if (mx >= b.x && mx <= b.x + barW && my >= by && my <= H - 40) {
+        hit = { bar: b, idx: i, cx: Math.round(mx), cy: Math.round(my) };
+      }
+    });
+
+    if (hit) {
+      draw(hit.idx);
+      log.textContent = `Captured: canvas click @ x=${hit.cx}, y=${hit.cy} — bar: "${hit.bar.label}" (${hit.bar.value}%)`;
+      document.getElementById('canvas-x-display').textContent = hit.cx;
+      document.getElementById('canvas-y-display').textContent = hit.cy;
+    }
+  });
+
+  canvas.addEventListener('mousemove', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    let hovered = -1;
+    bars.forEach((b, i) => {
+      const maxH = H - 40 * 2;
+      const bh = (b.value / 100) * maxH;
+      const by = H - 40 - bh;
+      if (mx >= b.x && mx <= b.x + barW) hovered = i;
+    });
+    draw(hovered);
+  });
+  canvas.addEventListener('mouseleave', () => draw());
+
+  draw();
+})();
+
+/* ────────────────────────────────────────────
+   3. SVG — click handlers
+──────────────────────────────────────────── */
+document.querySelectorAll('.bar-group rect').forEach(rect => {
+  rect.addEventListener('click', function() {
+    const bar   = this.getAttribute('data-bar');
+    const value = this.getAttribute('data-value');
+    const id    = this.getAttribute('id');
+    const label = this.getAttribute('aria-label');
+    document.getElementById('svg-log').textContent =
+      `SVG click → id="${id}"  data-bar="${bar}"  aria-label="${label}"  value=$${Number(value).toLocaleString()}`;
+  });
+});
+
+/* ────────────────────────────────────────────
+   4. WEB COMPONENTS — define and render
+──────────────────────────────────────────── */
+customElements.define('app-button', class extends HTMLElement {
+  connectedCallback() {
+    const variant  = this.getAttribute('variant') || 'default';
+    const label    = this.getAttribute('label')   || 'Button';
+    const testId   = this.getAttribute('data-testid') || '';
+    const colors   = {
+      primary:   ['#58a6ff', '#0d1117'],
+      success:   ['#3fb950', '#0d1117'],
+      danger:    ['#f85149', '#fff'],
+      default:   ['#30363d', '#c9d1d9'],
+    };
+    const [bg, fg] = colors[variant] || colors.default;
+    const shadow = this.attachShadow({ mode: 'open' });
+    shadow.innerHTML = `
+      <style>
+        button {
+          padding: 10px 18px; border: none; border-radius: 6px;
+          background: ${bg}; color: ${fg};
+          font-size: 14px; font-weight: 600; cursor: pointer;
+          transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.8; }
+      </style>
+      <button aria-label="${label}" data-testid="${testId}-inner">${label}</button>
+    `;
+  }
+});
+
+customElements.define('icon-badge', class extends HTMLElement {
+  connectedCallback() {
+    const type  = this.getAttribute('type') || 'info';
+    const label = this.getAttribute('label') || '';
+    const icons = { success: '✅', warning: '⚠️', error: '❌', info: 'ℹ️' };
+    const colors = { success: '#3fb950', warning: '#d29922', error: '#f85149', info: '#58a6ff' };
+    const shadow = this.attachShadow({ mode: 'open' });
+    shadow.innerHTML = `
+      <style>
+        span {
+          display: inline-flex; align-items: center; gap: 5px;
+          padding: 5px 12px; border-radius: 12px;
+          background: rgba(255,255,255,0.06);
+          border: 1px solid ${colors[type]}44;
+          color: ${colors[type]};
+          font-size: 13px; font-weight: 600; cursor: default;
+        }
+      </style>
+      <span aria-label="${label || type} badge">${icons[type]} ${label || type}</span>
+    `;
+  }
+});
+
+const wcContainer = document.getElementById('wc-container');
+wcContainer.innerHTML = `
+  <app-button variant="primary" label="Primary Action"  data-testid="submit-wc"  aria-label="Primary submit button"></app-button>
+  <app-button variant="success" label="Confirm"          data-testid="confirm-wc" aria-label="Confirm button"></app-button>
+  <app-button variant="danger"  label="Delete"           data-testid="delete-wc"  aria-label="Delete button"></app-button>
+  <icon-badge type="success" label="Tests passing" data-testid="status-badge-success"></icon-badge>
+  <icon-badge type="warning" label="Fragile locators" data-testid="status-badge-warn"></icon-badge>
+`;
+
+/* ────────────────────────────────────────────
+   5. DRAG AND DROP
+──────────────────────────────────────────── */
+(function initDragDrop() {
+  let draggedItem = null;
+
+  document.querySelectorAll('.drag-item').forEach(item => {
+    item.addEventListener('dragstart', e => {
+      draggedItem = item;
+      setTimeout(() => item.style.opacity = '0.4', 0);
+    });
+    item.addEventListener('dragend', () => {
+      item.style.opacity = '';
+      draggedItem = null;
+      document.querySelectorAll('.drag-zone').forEach(z => z.classList.remove('drag-over'));
+    });
+  });
+
+  document.querySelectorAll('.drag-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => {
+      e.preventDefault();
+      zone.classList.add('drag-over');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      if (draggedItem && zone !== draggedItem.parentElement) {
+        zone.appendChild(draggedItem);
+      }
+    });
+  });
+})();
+
+/* ────────────────────────────────────────────
+   6. DYNAMIC IDs
+──────────────────────────────────────────── */
+function generateDynamicIds() {
+  const container = document.getElementById('dynamic-container');
+  const items = [
+    { label: 'Search repositories',   placeholder: 'Search repositories',  type: 'text'     },
+    { label: 'Filter by language',    placeholder: 'Select language',       type: 'select'   },
+    { label: 'Sort order',            placeholder: 'Best match',            type: 'select'   },
+  ];
+
+  container.innerHTML = items.map((item, i) => {
+    const uuid    = 'input-' + crypto.randomUUID().slice(0, 8);
+    const ember   = 'ember-' + (Math.floor(Math.random() * 9000) + 1000);
+    const numeric = 'field-' + Math.floor(Math.random() * 999999);
+    const ids     = [uuid, ember, numeric];
+    const badId   = ids[i % 3];
+
+    if (i === 0) {
+      document.getElementById('bad-id-preview').textContent  = ember.replace('ember-', '');
+      document.getElementById('bad-uuid-preview').textContent = uuid.slice(6, 14) + '...';
+    }
+
+    return `
+      <div class="dynamic-item">
+        <div style="flex:1">
+          <div style="font-size:13px;margin-bottom:4px">${item.label}</div>
+          <span class="dynamic-id" title="Auto-generated at runtime — will change on next render">
+            id="${badId}"
+          </span>
+        </div>
+        ${item.type === 'text'
+          ? `<input type="text" id="${badId}" placeholder="${item.placeholder}" aria-label="${item.label}" style="max-width:240px"/>`
+          : `<select id="${badId}" aria-label="${item.label}" style="max-width:200px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#c9d1d9;padding:10px 12px;font-size:14px">
+              <option>${item.placeholder}</option>
+             </select>`
+        }
+        <button class="regenerate-btn" onclick="generateDynamicIds()">↻ Re-render</button>
+      </div>
+    `;
+  }).join('');
+}
+
+generateDynamicIds();
+</script>
+</body>
+</html>

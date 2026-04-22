@@ -1,0 +1,133 @@
+{
+  "name": "locator-lens",
+  "displayName": "LocatorLens",
+  "description": "AI-powered web element locator capture for Playwright test automation",
+  "version": "0.1.0",
+  "publisher": "locatorlens",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Testing", "Other"],
+  "keywords": ["playwright", "testing", "locator", "selenium", "automation", "xpath", "css selector"],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "locatorlens.openPanel",
+        "title": "Open Panel",
+        "category": "LocatorLens"
+      },
+      {
+        "command": "locatorlens.startCapture",
+        "title": "Start Capture Mode",
+        "category": "LocatorLens",
+        "icon": "$(target)"
+      },
+      {
+        "command": "locatorlens.clearLocators",
+        "title": "Clear All Locators",
+        "category": "LocatorLens",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "locatorlens.insertAtCursor",
+        "title": "Insert Locator at Cursor",
+        "category": "LocatorLens"
+      },
+      {
+        "command": "locatorlens.auditWorkspace",
+        "title": "Audit Workspace Locators",
+        "category": "LocatorLens"
+      },
+      {
+        "command": "locatorlens.exportLocators",
+        "title": "Export Locators to JSON",
+        "category": "LocatorLens"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "locatorlens-sidebar",
+          "title": "LocatorLens",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "locatorlens-sidebar": [
+        {
+          "type": "webview",
+          "id": "locatorlens.mainPanel",
+          "name": "Locator Capture"
+        },
+        {
+          "type": "webview",
+          "id": "locatorlens.libraryPanel",
+          "name": "Team Library"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "locatorlens.startCapture",
+          "when": "view == locatorlens.mainPanel",
+          "group": "navigation"
+        },
+        {
+          "command": "locatorlens.clearLocators",
+          "when": "view == locatorlens.mainPanel",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "LocatorLens",
+      "properties": {
+        "locatorlens.defaultFormat": {
+          "type": "string",
+          "default": "playwright",
+          "enum": ["playwright", "css", "xpath"],
+          "description": "Default locator format to copy"
+        },
+        "locatorlens.showStabilityScore": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show AI stability score alongside locators"
+        },
+        "locatorlens.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Anthropic API key (sk-ant-…) for AI-powered locator analysis"
+        },
+        "locatorlens.workspaceId": {
+          "type": "string",
+          "default": "",
+          "description": "Your LocatorLens team workspace ID (found in your dashboard)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package",
+    "lint": "eslint src --ext ts"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "@types/ws": "^8.5.10",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.3.0",
+    "@vscode/vsce": "^2.22.0"
+  }
+}

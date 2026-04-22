@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LocatorLens – iFrame Content</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1a1f2e;
+      color: #e2e8f0;
+      padding: 24px;
+      height: 100%;
+    }
+    h3 { font-size: 14px; color: #7dd3fc; margin-bottom: 16px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .payment-form { display: flex; flex-direction: column; gap: 14px; }
+    label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: #7dd3fc; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pay-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .pay-btn:hover { opacity: 0.9; }
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #64748b;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .iframe-badge {
+      display: inline-block;
+      background: #7c3aed;
+      color: white;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <span class="iframe-badge">INSIDE IFRAME</span>
+  <h3>Payment Details</h3>
+  <div class="payment-form">
+    <div>
+      <label for="card-number">Card Number</label>
+      <input
+        type="text"
+        id="card-number"
+        data-testid="card-number-input"
+        placeholder="1234 5678 9012 3456"
+        aria-label="Credit card number"
+      />
+    </div>
+    <div>
+      <label for="cardholder">Cardholder Name</label>
+      <input
+        type="text"
+        id="cardholder"
+        data-testid="cardholder-input"
+        placeholder="Jane Doe"
+        aria-label="Cardholder name"
+      />
+    </div>
+    <div class="row">
+      <div>
+        <label for="expiry">Expiry</label>
+        <input
+          type="text"
+          id="expiry"
+          data-testid="expiry-input"
+          placeholder="MM / YY"
+          aria-label="Card expiry date"
+        />
+      </div>
+      <div>
+        <label for="cvv">CVV</label>
+        <input
+          type="text"
+          id="cvv"
+          data-testid="cvv-input"
+          placeholder="123"
+          aria-label="Card security code"
+        />
+      </div>
+    </div>
+    <button class="pay-btn" data-testid="pay-now-btn" aria-label="Pay now">
+      Pay $49.00
+    </button>
+    <div class="secure-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      Secured by LocatorLens Demo
+    </div>
+  </div>
+</body>
+</html>
