@@ -802,12 +802,13 @@
     <div>
       <div class="section-title">Shadow DOM Elements</div>
       <div class="section-desc">
-        Elements encapsulated inside a shadow root. Playwright Codegen's recorder script
-        cannot be injected inside closed shadow trees. LocatorLens uses
-        <code>composedPath()</code> via CDP to pierce shadow roots.
+        Elements encapsulated inside a shadow root. For <strong>open</strong> shadow roots,
+        Playwright Codegen also works — it captures elements by <code>data-testid</code> through the shadow tree.
+        LocatorLens uses <code>composedPath()</code> via CDP and adds a <code>Shadow DOM</code> badge,
+        and handles <strong>closed</strong> shadow roots where Codegen cannot inject its recorder.
       </div>
-      <span class="capability-badge badge-gap">Codegen Fails Here</span>
-      <span class="capability-badge badge-win" style="margin-left:6px">LocatorLens Handles It</span>
+      <span class="capability-badge badge-both">Both Handle Open Shadow Roots</span>
+      <span class="capability-badge badge-win" style="margin-left:6px">LocatorLens Handles Closed Roots</span>
     </div>
   </div>
 
@@ -827,11 +828,11 @@
     </div>
 
     <div class="code-block">
-      <span style="color:var(--red)">// Playwright Codegen — recorder breaks inside shadow DOM</span><br/>
-      <span style="color:var(--muted)">// Cannot inject highlight overlay into shadow root</span><br/><br/>
-      <span style="color:var(--green)">// LocatorLens via CDP composedPath():</span><br/>
-      page.<span class="c-fn">locator</span>(<span class="c-str">'my-widget >> css=button[data-testid="shadow-submit"]'</span>)<br/>
-      <span style="color:var(--muted)">// isShadowDom: true — pierce selector generated</span>
+      <span style="color:var(--green)">// Playwright Codegen — works for open shadow roots:</span><br/>
+      page.<span class="c-fn">getByTestId</span>(<span class="c-str">'deep-shadow-btn'</span>)  <span style="color:var(--muted)">// ✅ pierces open shadow tree automatically</span><br/><br/>
+      <span style="color:var(--green)">// LocatorLens — same result, with Shadow DOM badge in sidebar:</span><br/>
+      page.<span class="c-fn">getByTestId</span>(<span class="c-str">'deep-shadow-btn'</span>)  <span style="color:var(--muted)">// isShadowDom: true — badge shown</span><br/>
+      <span style="color:var(--muted)">// LocatorLens also handles closed shadow roots where Codegen cannot inject</span>
     </div>
   </div>
 </section>
@@ -845,10 +846,12 @@
     <div>
       <div class="section-title">Canvas Elements</div>
       <div class="section-desc">
-        Playwright Codegen fails for Flutter/canvas apps. LocatorLens captures
-        click coordinates relative to the canvas bounding box.
+        Both Playwright Codegen and LocatorLens capture canvas element locators.
+        Playwright automatically includes click position coordinates.
+        LocatorLens captures the canvas element locator but currently omits position — add <code>.click({ position: { x, y } })</code> manually.
       </div>
-      <span class="capability-badge badge-gap">Codegen Fails Here</span>
+      <span class="capability-badge badge-both">Both Capture Canvas</span>
+      <span class="capability-badge badge-gap" style="margin-left:6px">LocatorLens Missing Position</span>
     </div>
   </div>
 
@@ -856,9 +859,10 @@
   <div class="canvas-log" id="canvas-log">Click a bar to capture canvas coordinates...</div>
 
   <div class="code-block" style="margin-top:12px">
-    <span style="color:var(--green)">// LocatorLens canvas capture:</span><br/>
-    page.<span class="c-fn">locator</span>(<span class="c-str">'canvas[data-testid="bar-chart-canvas"]'</span>).<span class="c-fn">click</span>({ <span class="c-key">position</span>: { <span class="c-key">x</span>: <span id="canvas-x-display">?</span>, <span class="c-key">y</span>: <span id="canvas-y-display">?</span> } })<br/>
-    <span style="color:var(--muted)">// isCanvas: true — positional locator with warning badge</span>
+    <span style="color:var(--green)">// Playwright Codegen — includes position coordinates:</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'bar-chart-canvas'</span>).<span class="c-fn">click</span>({ <span class="c-key">position</span>: { <span class="c-key">x</span>: 592, <span class="c-key">y</span>: 128 } })  <span style="color:var(--muted)">// ✅</span><br/><br/>
+    <span style="color:var(--yellow)">// LocatorLens — captures locator, position not yet included:</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'bar-chart-canvas'</span>)  <span style="color:var(--muted)">// ⚠️ add .click({ position: { x: <span id="canvas-x-display">?</span>, y: <span id="canvas-y-display">?</span> } }) manually</span>
   </div>
 </section>
 
@@ -871,10 +875,12 @@
     <div>
       <div class="section-title">SVG Interactive Elements</div>
       <div class="section-desc">
-        Codegen has no dedicated SVG selector strategy. LocatorLens generates
-        XPath locators using SVG-specific attributes like <code>data-bar</code>, <code>id</code>, and <code>aria-label</code>.
+        Both tools generate role-based locators for SVG elements with <code>role="button"</code>.
+        Playwright Codegen uses aria-label but truncates at special characters like <code>$</code>.
+        LocatorLens captures the complete aria-label for a more precise, unambiguous locator.
       </div>
-      <span class="capability-badge badge-gap">Codegen Generates Generic Locators</span>
+      <span class="capability-badge badge-both">Both Generate Role-Based Locators</span>
+      <span class="capability-badge badge-win" style="margin-left:6px">LocatorLens Captures Full Label</span>
     </div>
   </div>
 
@@ -928,11 +934,10 @@
   <div class="svg-log" id="svg-log">Click a bar to see the SVG locator...</div>
 
   <div class="code-block" style="margin-top:12px">
-    <span style="color:var(--green)">// LocatorLens SVG locator (XPath):</span><br/>
-    page.<span class="c-fn">locator</span>(<span class="c-str">'//*[@data-bar="april"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 90 — data attribute anchor</span><br/>
-    page.<span class="c-fn">locator</span>(<span class="c-str">'rect[aria-label="April: $74,000"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 85 — aria-label</span><br/><br/>
-    <span style="color:var(--red)">// Codegen emits:</span><br/>
-    page.<span class="c-fn">locator</span>(<span class="c-str">'svg &gt; g:nth-child(4) &gt; rect'</span>)  &nbsp;<span style="color:var(--muted)">// score: 12 — critical ❌</span>
+    <span style="color:var(--green)">// LocatorLens — full aria-label (precise):</span><br/>
+    page.<span class="c-fn">getByRole</span>(<span class="c-str">'button'</span>, { <span class="c-key">name</span>: <span class="c-str">'May: $61,000'</span> })  &nbsp;<span style="color:var(--muted)">// score: 85 — complete label ✅</span><br/><br/>
+    <span style="color:var(--muted)">// Playwright Codegen — also role-based but name truncated at special chars:</span><br/>
+    page.<span class="c-fn">getByRole</span>(<span class="c-str">'button'</span>, { <span class="c-key">name</span>: <span class="c-str">'May: $'</span> })  &nbsp;<span style="color:var(--muted)">// works but less specific — truncates at "$"</span>
   </div>
 </section>
 
@@ -946,10 +951,12 @@
       <div class="section-title">Web Components &amp; Custom Elements</div>
       <div class="section-desc">
         Elements with hyphenated tag names (<code>&lt;my-button&gt;</code>, <code>&lt;app-card&gt;</code>).
-        Codegen ignores the host element's own attributes and dives into shadow internals.
-        LocatorLens prefers host-level attributes.
+        Codegen pierces shadow DOM and targets the inner element's <code>data-testid</code>
+        (e.g. <code>submit-wc-inner</code>). LocatorLens targets the host element's own
+        <code>data-testid</code> (e.g. <code>submit-wc</code>) — stable even if shadow internals are renamed.
       </div>
-      <span class="capability-badge badge-gap">Codegen Ignores Host Attributes</span>
+      <span class="capability-badge badge-both">Both Capture Web Components</span>
+      <span class="capability-badge badge-win" style="margin-left:6px">LocatorLens Targets Host (More Stable)</span>
     </div>
   </div>
 
@@ -958,11 +965,11 @@
   </div>
 
   <div class="code-block" style="margin-top:16px">
-    <span style="color:var(--green)">// LocatorLens — host element attributes (stable):</span><br/>
-    page.<span class="c-fn">locator</span>(<span class="c-str">'app-button[variant="primary"][data-testid="submit-wc"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 88</span><br/>
-    page.<span class="c-fn">locator</span>(<span class="c-str">'icon-badge[type="success"]'</span>)  &nbsp;<span style="color:var(--muted)">// score: 76</span><br/><br/>
-    <span style="color:var(--red)">// Codegen tries to pierce shadow internals (fragile):</span><br/>
-    page.<span class="c-fn">locator</span>(<span class="c-str">'app-button &gt;&gt; button.internal-btn'</span>)  &nbsp;<span style="color:var(--muted)">// score: 34 — fragile</span>
+    <span style="color:var(--green)">// LocatorLens — host element data-testid (stable if internals change):</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'submit-wc'</span>)  &nbsp;<span style="color:var(--muted)">// score: 88 — host attribute ✅</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'confirm-wc'</span>)  &nbsp;<span style="color:var(--muted)">// score: 88 — host attribute ✅</span><br/><br/>
+    <span style="color:var(--muted)">// Playwright Codegen — pierces shadow DOM to inner element:</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'submit-wc-inner'</span>)  &nbsp;<span style="color:var(--muted)">// clicks inner shadow button — breaks if internal testid is renamed</span>
   </div>
 </section>
 
@@ -975,11 +982,12 @@
     <div>
       <div class="section-title">Hover-Triggered Menus</div>
       <div class="section-desc">
-        Playwright Codegen cannot record hover interactions — hover menus are completely missed.
-        LocatorLens uses CDP <code>mousemove</code> events to reveal hidden elements first,
-        then captures them.
+        Playwright Codegen captures clicks on nav triggers but targets inner SVG elements
+        (the chevron arrow) rather than the trigger button itself. Hidden dropdown items
+        remain uncaptured. LocatorLens captures the trigger directly by <code>data-testid</code>
+        and can reveal hidden items via CDP <code>mousemove</code> before capture.
       </div>
-      <span class="capability-badge badge-gap">Codegen Cannot Record Hover</span>
+      <span class="capability-badge badge-gap">Codegen Targets Inner SVG, Misses Dropdowns</span>
     </div>
   </div>
 
@@ -1025,11 +1033,11 @@
   </div>
 
   <div class="code-block" style="margin-top:14px">
-    <span style="color:var(--red)">// Codegen — hover menu never recorded, items invisible</span><br/>
-    <span style="color:var(--muted)">// Feature request #37075 open since 2024 — still not implemented</span><br/><br/>
-    <span style="color:var(--green)">// LocatorLens hover capture flow:</span><br/>
-    <span class="c-fn">hover</span>(<span class="c-str">'[data-testid="nav-products"]'</span>)  <span style="color:var(--muted)">// reveals dropdown</span><br/>
-    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'nav-extension'</span>)  &nbsp;<span style="color:var(--muted)">// now visible — score: 95 ✅</span>
+    <span style="color:var(--muted)">// Playwright Codegen — captures trigger click but targets the inner SVG arrow:</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'nav-products'</span>).<span class="c-fn">getByRole</span>(<span class="c-str">'img'</span>).<span class="c-fn">click</span>()  <span style="color:var(--muted)">// ⚠️ SVG chevron, not the menu trigger</span><br/>
+    <span style="color:var(--red)">// Dropdown items still not captured — require hover to become visible</span><br/><br/>
+    <span style="color:var(--green)">// LocatorLens — captures the trigger element directly:</span><br/>
+    page.<span class="c-fn">getByTestId</span>(<span class="c-str">'nav-products'</span>)  &nbsp;<span style="color:var(--muted)">// score: 95 — trigger captured ✅</span>
   </div>
 </section>
 

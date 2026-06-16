@@ -785,10 +785,22 @@ export class LocatorPanel implements vscode.WebviewViewProvider {
   // ── Helpers ────────────────────────────────
   function getLocatorString(entry) {
     switch (activeFormat) {
-      case 'playwright': return 'page.' + entry.playwright;
-      case 'css':        return entry.css;
-      case 'xpath':      return entry.xpath;
-      default:           return 'page.' + entry.playwright;
+      case 'playwright': {
+        const base = 'page.' + entry.playwright;
+        if (entry.isCanvas && entry.canvasPosition) {
+          return base + '.click({ position: { x: ' + entry.canvasPosition.x + ', y: ' + entry.canvasPosition.y + ' } })';
+        }
+        return base;
+      }
+      case 'css':   return entry.css;
+      case 'xpath': return entry.xpath;
+      default: {
+        const base = 'page.' + entry.playwright;
+        if (entry.isCanvas && entry.canvasPosition) {
+          return base + '.click({ position: { x: ' + entry.canvasPosition.x + ', y: ' + entry.canvasPosition.y + ' } })';
+        }
+        return base;
+      }
     }
   }
 

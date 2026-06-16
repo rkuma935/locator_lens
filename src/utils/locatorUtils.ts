@@ -130,9 +130,21 @@ export function createLocatorEntry(params: {
 // ─── Format a locator for insertion into a test file ─────────────────────────
 export function formatForInsertion(entry: LocatorEntry, format: string): string {
   switch (format) {
-    case 'playwright': return `page.${entry.playwright}`;
-    case 'css':        return `'${entry.css}'`;
-    case 'xpath':      return `'${entry.xpath}'`;
-    default:           return `page.${entry.playwright}`;
+    case 'playwright': {
+      const base = `page.${entry.playwright}`;
+      if (entry.isCanvas && entry.canvasPosition) {
+        return `${base}.click({ position: { x: ${entry.canvasPosition.x}, y: ${entry.canvasPosition.y} } })`;
+      }
+      return base;
+    }
+    case 'css':   return `'${entry.css}'`;
+    case 'xpath': return `'${entry.xpath}'`;
+    default: {
+      const base = `page.${entry.playwright}`;
+      if (entry.isCanvas && entry.canvasPosition) {
+        return `${base}.click({ position: { x: ${entry.canvasPosition.x}, y: ${entry.canvasPosition.y} } })`;
+      }
+      return base;
+    }
   }
 }

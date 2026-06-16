@@ -1,6 +1,32 @@
+# Dependencies
 node_modules/
+
+# Compiled output
 out/
+
+# Packaged extension
 *.vsix
+
+# Claude Code internals
 .claude/
+
+# Temp / OS files
 ~$*
+Thumbs.db
+.DS_Store
+
+# Personal scripts and presentations not part of the extension
 *.pptx
+*.py
+
+# Runtime outputs
+locators.json
+pages/
+
+# Environment / secrets
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
